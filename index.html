@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mis Recetas 🍳</title>
+<meta name="theme-color" content="#0D1B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mis Recetas">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230D1B2A'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E🍳%3C/text%3E%3C/svg%3E">
+<script>
+  const _manifest = {
+    name: "Mis Recetas",
+    short_name: "Recetas",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#EEF2F8",
+    theme_color: "#0D1B2A",
+    icons: [{
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230D1B2A'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E🍳%3C/text%3E%3C/svg%3E",
+      sizes: "192x192", type: "image/svg+xml"
+    }]
+  };
+  const _blob = new Blob([JSON.stringify(_manifest)], {type:'application/json'});
+  const _url = URL.createObjectURL(_blob);
+  const _link = document.createElement('link');
+  _link.rel = 'manifest'; _link.href = _url;
+  document.currentScript.after(_link);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #EEF2F8;
+    --surface: #F7F9FC;
+    --ink: #0D1B2A;
+    --ink-light: #2E4260;
+    --ink-muted: #7A90AA;
+    --orange: #1A6FC4;
+    --orange-light: #DCEAF7;
+    --green: #1B5E9E;
+    --green-light: #D0E5F7;
+    --border: #C8D9EC;
+    --shadow: 0 2px 12px rgba(13,27,42,0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 18px 20px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.18);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .header-emoji { font-size: 22px; }
+  .header-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--cream);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 100px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: white; background: rgba(255,255,255,0.1); }
+  .tab.active {
+    background: var(--orange);
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(26,111,196,0.4);
+  }
+  .tab.hidden { display: none; }
+
+  /* MAIN CONTENT */
+  .main { flex: 1; overflow-y: auto; padding: 20px 16px 100px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 20px;
+    letter-spacing: -0.4px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .form-input:focus { outline: none; border-color: var(--orange); }
+  .form-input::placeholder { color: var(--ink-muted); }
+
+  select.form-input {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A8A75' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  /* INGREDIENT ROWS */
+  .ingredient-list { margin-bottom: 12px; }
+  .ingredient-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 90px 36px 36px;
+    gap: 6px;
+    margin-bottom: 4px;
+    align-items: center;
+  }
+  .ingredient-row .form-input { font-size: 14px; padding: 9px 10px; }
+
+  .btn-remove-ing {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-remove-ing:hover { border-color: #1A6FC4; color: #1A6FC4; background: #DCEAF7; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-appearance: none;
+  }
+  .btn-primary { background: var(--green); color: white; width: 100%; }
+  .btn-primary:hover { background: #235c42; }
+  .btn-secondary { background: transparent; color: var(--orange); border: 1.5px solid var(--orange); }
+  .btn-secondary:hover { background: var(--orange-light); }
+  .btn-ghost { background: transparent; color: var(--ink-muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--ink-muted); color: var(--ink); }
+  .btn-danger { background: transparent; color: #1A4A8A; border: 1.5px solid #B8CCE4; }
+  .btn-danger:hover { background: #DCEAF7; border-color: #1A6FC4; }
+
+  .btn-add-ing {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 16px;
+  }
+  .btn-add-ing:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+
+  /* RECIPE LIST */
+  .recipe-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .recipe-card:hover { border-color: var(--orange); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,18,8,0.12); }
+  .recipe-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .recipe-card-name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+    flex: 1;
+  }
+  .recipe-card-meta {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  .recipe-card-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .btn-sm {
+    padding: 7px 14px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-muted);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+  .empty-state-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .empty-state p { font-size: 14px; line-height: 1.5; }
+
+  /* CALCULATOR SCREEN */
+  .calc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .btn-back {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--ink); }
+
+  .portions-control {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow);
+  }
+  .portions-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-muted);
+    margin-bottom: 2px;
+  }
+  .portions-value {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .portions-buttons { display: flex; gap: 8px; }
+  .btn-portion {
+    width: 44px; height: 44px;
+    border: 2px solid var(--orange);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--orange);
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .btn-portion:hover { background: var(--orange); color: white; }
+  .btn-portion:active { transform: scale(0.93); }
+
+  .ing-result-list { }
+  .ing-result-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .ing-result-name {
+    font-size: 15px;
+    color: var(--ink);
+    flex: 1;
+  }
+  .ing-result-qty {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--orange);
+    white-space: nowrap;
+  }
+
+  /* EDIT MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.5);
+    z-index: 200;
+    overflow-y: auto;
+    padding: 20px 16px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.active { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 430px;
+    box-shadow: 0 8px 40px rgba(26,18,8,0.2);
+    margin: auto;
+  }
+  .modal-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+  }
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .modal-footer .btn { flex: 1; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .ing-header {
+    display: grid;
+    grid-template-columns: 1fr 80px 90px 36px 36px;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding: 0 2px;
+  }
+  .ing-header span {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-muted);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--orange-light);
+    color: var(--orange);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  textarea.form-input {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+
+  /* Ingredient note */
+  .ingredient-row {
+    flex-wrap: wrap;
+  }
+  .ing-note-wrap {
+    grid-column: 1 / -1;
+    margin-top: -2px;
+    margin-bottom: 4px;
+  }
+  .ing-note-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #F0F5FB;
+    color: var(--ink-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    transition: border-color 0.15s;
+  }
+  .ing-note-input:focus { outline: none; border-color: var(--orange); }
+  .ing-note-input::placeholder { color: var(--ink-muted); font-style: italic; }
+
+  .btn-ing-note {
+    background: transparent;
+    border: none;
+    color: var(--border);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-ing-note:hover { color: var(--orange); background: var(--orange-light); }
+  .btn-ing-note.has-note { color: var(--orange); }
+
+  /* Calc: ingredient note */
+  .ing-result-item { flex-direction: column; align-items: flex-start; gap: 0; }
+  .ing-result-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .ing-result-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .recipe-card-note {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-top: 6px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+
+  .calc-note {
+    background: var(--orange-light);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .calc-note-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  /* CATEGORIES */
+  .cat-filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .cat-filter-bar::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .cat-chip:hover { border-color: var(--orange); color: var(--orange); }
+  .cat-chip.active { background: var(--orange); border-color: var(--orange); color: white; font-weight: 600; }
+
+  .cat-select-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .cat-toggle {
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cat-toggle:hover { border-color: var(--orange); color: var(--orange); }
+  .cat-toggle.selected { background: var(--orange-light); border-color: var(--orange); color: var(--orange); font-weight: 600; }
+
+  .recipe-card-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .recipe-cat-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 100px;
+    background: var(--green-light);
+    color: var(--green);
+  }
+
+  .cat-manage-list { margin-bottom: 12px; }
+  .cat-manage-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .btn-del-cat {
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .btn-del-cat:hover { color: #c0392b; background: #fff0ee; }
+
+  .cat-add-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .cat-add-row .form-input { flex: 1; }
+  .btn-add-cat {
+    padding: 11px 16px;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-add-cat:hover { background: var(--green); }
+
+  .recetas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .recetas-header .section-title { margin-bottom: 0; }
+  .btn-manage-cats {
+    padding: 7px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-manage-cats:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 10px 36px 10px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .search-input:focus { outline: none; border-color: var(--orange); }
+  .search-input::placeholder { color: var(--ink-muted); }
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+    display: none;
+  }
+  .search-clear.visible { display: block; }
+
+  /* PORTIONS MANUAL INPUT */
+  .portions-input {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--orange);
+    width: 64px;
+    text-align: center;
+    border: none;
+    border-bottom: 2px solid var(--orange);
+    background: transparent;
+    -webkit-appearance: none;
+    -moz-appearance: textfield;
+    outline: none;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .portions-input::-webkit-outer-spin-button,
+  .portions-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,42,0.5);
+    z-index: 250;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(2px);
+  }
+  .confirm-overlay.active { display: flex; }
+  .confirm-box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 8px 40px rgba(13,27,42,0.2);
+    text-align: center;
+  }
+  .confirm-icon { font-size: 36px; margin-bottom: 10px; }
+  .confirm-title {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .confirm-msg { font-size: 14px; color: var(--ink-muted); margin-bottom: 20px; line-height: 1.4; }
+  .confirm-btns { display: flex; gap: 8px; }
+  .confirm-btns .btn { flex: 1; }
+  .btn-confirm-del { background: #c0392b; color: white; border: none; }
+  .btn-confirm-del:hover { background: #a93226; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="header">
+    <div class="header-top">
+      <span class="header-emoji">🍳</span>
+      <span class="header-title">Mis Recetas</span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="nueva" onclick="switchTab('nueva')">+ Nueva</button>
+      <button class="tab" data-tab="recetas" onclick="switchTab('recetas')">Recetas</button>
+      <button class="tab hidden" data-tab="calcular" id="tab-calcular" onclick="switchTab('calcular')">Calcular</button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- PANTALLA: NUEVA RECETA -->
+    <div class="screen active" id="screen-nueva">
+      <div class="section-title">Nueva receta</div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Nombre de la receta</label>
+          <input type="text" class="form-input" id="new-recipe-name" placeholder="Ej: Tarta de espinaca">
+        </div>
+        <div class="divider"></div>
+        <div class="form-label" style="margin-bottom:10px;">Ingredientes <span style="font-weight:400;text-transform:none;letter-spacing:0">— para 1 porción</span></div>
+        <div class="ing-header">
+          <span>Ingrediente</span>
+          <span>Cant.</span>
+          <span>Unidad</span>
+          <span title="Nota">📝</span>
+          <span></span>
+        </div>
+        <div class="ingredient-list" id="new-ing-list"></div>
+        <button class="btn-add-ing" onclick="addIngRow('new-ing-list')">+ Agregar ingrediente</button>
+        <div class="divider"></div>
+        <div class="form-group">
+          <label class="form-label">Nota <span style="font-weight:400;text-transform:none;letter-spacing:0">— opcional</span></label>
+          <textarea class="form-input" id="new-recipe-note" placeholder="Ej: Reposar la masa 30 min, hornear a 180°C..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveNewRecipe()">
+          <span>✓</span> Guardar receta
+        </button>
+      </div>
+    </div>
+
+    <!-- PANTALLA: LISTA DE RECETAS -->
+    <div class="screen" id="screen-recetas">
+      <div class="recetas-header">
+        <div class="section-title">Mis recetas</div>
+        <button class="btn-manage-cats" onclick="openCatModal()">🏷 Categorías</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" class="search-input" id="recipe-search" placeholder="Buscar receta..." oninput="onSearch(this)">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()">×</button>
+      </div>
+      <div class="cat-filter-bar" id="cat-filter-bar"></div>
+      <div id="recipe-list-container"></div>
+    </div>
+
+    <!-- PANTALLA: CALCULAR -->
+    <div class="screen" id="screen-calcular">
+      <div class="calc-header">
+        <button class="btn-back" onclick="switchTab('recetas')" title="Volver">←</button>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-muted)">Calculando</div>
+          <div id="calc-recipe-name" style="font-family:'Fraunces',serif;font-size:20px;font-weight:700;letter-spacing:-0.2px;"></div>
+        </div>
+      </div>
+
+      <div class="portions-control">
+        <div>
+          <div class="portions-label">Porciones</div>
+          <input type="number" class="portions-input" id="portions-display" value="1" min="1" max="999"
+            oninput="onPortionsInput(this)" onblur="onPortionsBlur(this)">
+        </div>
+        <div class="portions-buttons">
+          <button class="btn-portion" onclick="changePortions(-1)">−</button>
+          <button class="btn-portion" onclick="changePortions(1)">+</button>
+        </div>
+      </div>
+
+      <div id="calc-ing-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL: EDITAR RECETA -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Editar receta</div>
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input type="text" class="form-input" id="edit-recipe-name">
+    </div>
+    <div class="divider"></div>
+    <div class="form-label" style="margin-bottom:10px;">Ingredientes <span style="font-weight:400;text-transform:none;letter-spacing:0">— para 1 porción</span></div>
+    <div class="ing-header">
+      <span>Ingrediente</span>
+      <span>Cant.</span>
+      <span>Unidad</span>
+      <span title="Nota">📝</span>
+      <span></span>
+    </div>
+    <div class="ingredient-list" id="edit-ing-list"></div>
+    <button class="btn-add-ing" onclick="addIngRow('edit-ing-list')">+ Agregar ingrediente</button>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">Categorías <span style="font-weight:400;text-transform:none;letter-spacing:0">— opcional</span></label>
+      <div class="cat-select-wrap" id="edit-cat-select"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="form-group">
+      <label class="form-label">Nota <span style="font-weight:400;text-transform:none;letter-spacing:0">— opcional</span></label>
+      <textarea class="form-input" id="edit-recipe-note" placeholder="Ej: Reposar la masa 30 min, hornear a 180°C..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">✓ Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GESTIONAR CATEGORÍAS -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-title">🏷 Categorías</div>
+    <div class="cat-add-row">
+      <input type="text" class="form-input" id="new-cat-input" placeholder="Nueva categoría..." maxlength="30" onkeydown="if(event.key==='Enter')addCategory()">
+      <button class="btn-add-cat" onclick="addCategory()">+ Agregar</button>
+    </div>
+    <div class="cat-manage-list" id="cat-manage-list"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeCatModal()">Listo</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM: ELIMINAR RECETA -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">¿Eliminar receta?</div>
+    <div class="confirm-msg" id="confirm-msg">Esta acción no se puede deshacer.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-confirm-del" id="confirm-ok">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const UNITS = ['g','kg','ml','l','cc','taza','cdita','cda','unidad','diente','pizca','al gusto'];
+  let recipes = JSON.parse(localStorage.getItem('mis-recetas') || '[]');
+  let categories = JSON.parse(localStorage.getItem('mis-recetas-cats') || '["Parrilla"]');
+  let activeFilter = null;
+  let searchQuery = '';
+  let currentPortions = 1;
+  let currentRecipeId = null;
+  let editingId = null;
+
+  function save() {
+    localStorage.setItem('mis-recetas', JSON.stringify(recipes));
+  }
+  function saveCats() {
+    localStorage.setItem('mis-recetas-cats', JSON.stringify(categories));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+  }
+
+  // ── CATEGORIES ──
+  function renderCatToggles(containerId, selectedCats = []) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!categories.length) {
+      el.innerHTML = '<span style="font-size:13px;color:var(--ink-muted)">Sin categorías — creá una con el botón 🏷 en Recetas</span>';
+      return;
+    }
+    el.innerHTML = categories.map(c => `
+      <button type="button" class="cat-toggle ${selectedCats.includes(c) ? 'selected' : ''}"
+        onclick="toggleCatToggle(this,'${escHtml(c)}')">${escHtml(c)}</button>
+    `).join('');
+  }
+
+  function toggleCatToggle(btn, cat) {
+    btn.classList.toggle('selected');
+  }
+
+  function getSelectedCats(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .cat-toggle.selected`))
+      .map(b => b.textContent);
+  }
+
+  function renderFilterBar() {
+    const bar = document.getElementById('cat-filter-bar');
+    if (!bar) return;
+    const all = `<button class="cat-chip ${!activeFilter ? 'active' : ''}" onclick="setFilter(null)">Todas</button>`;
+    const chips = categories.map(c =>
+      `<button class="cat-chip ${activeFilter === c ? 'active' : ''}" onclick="setFilter('${escHtml(c)}')">${escHtml(c)}</button>`
+    ).join('');
+    bar.innerHTML = all + chips;
+  }
+
+  function setFilter(cat) {
+    activeFilter = cat;
+    renderFilterBar();
+    renderRecipeList();
+  }
+
+  // ── SEARCH ──
+  function onSearch(input) {
+    searchQuery = input.value.trim().toLowerCase();
+    document.getElementById('search-clear').classList.toggle('visible', searchQuery.length > 0);
+    renderRecipeList();
+  }
+
+  function clearSearch() {
+    document.getElementById('recipe-search').value = '';
+    searchQuery = '';
+    document.getElementById('search-clear').classList.remove('visible');
+    renderRecipeList();
+  }
+
+  // ── MANAGE CATEGORIES MODAL ──
+  function openCatModal() {
+    renderCatManageList();
+    document.getElementById('cat-modal').classList.add('active');
+  }
+
+  function closeCatModal() {
+    document.getElementById('cat-modal').classList.remove('active');
+    renderFilterBar();
+    renderRecipeList();
+    renderCatToggles('new-cat-select', []);
+  }
+
+  function renderCatManageList() {
+    const list = document.getElementById('cat-manage-list');
+    if (!categories.length) {
+      list.innerHTML = '<div style="font-size:14px;color:var(--ink-muted);padding:8px 0">Todavía no hay categorías</div>';
+      return;
+    }
+    list.innerHTML = categories.map((c, i) => `
+      <div class="cat-manage-item">
+        <span>${escHtml(c)}</span>
+        <button class="btn-del-cat" onclick="deleteCat(${i})" title="Eliminar">×</button>
+      </div>
+    `).join('');
+  }
+
+  function addCategory() {
+    const input = document.getElementById('new-cat-input');
+    const val = input.value.trim();
+    if (!val) return;
+    if (categories.includes(val)) { showToast('Ya existe esa categoría'); return; }
+    categories.push(val);
+    saveCats();
+    input.value = '';
+    renderCatManageList();
+  }
+
+  function deleteCat(idx) {
+    const cat = categories[idx];
+    categories.splice(idx, 1);
+    saveCats();
+    // Remove from all recipes
+    recipes.forEach(r => {
+      if (r.categories) r.categories = r.categories.filter(c => c !== cat);
+    });
+    save();
+    if (activeFilter === cat) activeFilter = null;
+    renderCatManageList();
+  }
+
+  // ── TABS ──
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('screen-' + tab).classList.add('active');
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+    if (tab === 'recetas') { renderFilterBar(); renderRecipeList(); }
+    if (tab === 'calcular') renderCalc();
+    if (tab === 'nueva') return;
+  }
+
+  // ── INGREDIENT ROW ──
+  function unitOptions(selected) {
+    return UNITS.map(u => `<option value="${u}" ${u === selected ? 'selected' : ''}>${u}</option>`).join('');
+  }
+
+  function addIngRow(listId, ing = null) {
+    const list = document.getElementById(listId);
+    const wrap = document.createElement('div');
+    wrap.className = 'ing-wrap';
+    wrap.style.marginBottom = '8px';
+    const hasNote = ing && ing.note;
+    wrap.innerHTML = `
+      <div class="ingredient-row">
+        <input type="text" class="form-input ing-name" placeholder="Ingrediente" value="${ing ? escHtml(ing.name) : ''}">
+        <input type="number" class="form-input ing-qty" placeholder="0" min="0" step="any" value="${ing ? ing.qty : ''}">
+        <select class="form-input ing-unit">${unitOptions(ing ? ing.unit : 'g')}</select>
+        <button type="button" class="btn-ing-note ${hasNote ? 'has-note' : ''}" title="Nota del ingrediente" onclick="toggleIngNote(this)">📝</button>
+        <button type="button" class="btn-remove-ing" onclick="this.closest('.ing-wrap').remove()">×</button>
+      </div>
+      <div class="ing-note-wrap" style="display:${hasNote ? 'block' : 'none'}">
+        <input type="text" class="ing-note-input" placeholder="Ej: tamizar, temperatura ambiente, sin semillas..." value="${hasNote ? escHtml(ing.note) : ''}">
+      </div>
+    `;
+    list.appendChild(wrap);
+  }
+
+  function toggleIngNote(btn) {
+    const wrap = btn.closest('.ing-wrap');
+    const noteWrap = wrap.querySelector('.ing-note-wrap');
+    const input = noteWrap.querySelector('.ing-note-input');
+    const visible = noteWrap.style.display !== 'none';
+    noteWrap.style.display = visible ? 'none' : 'block';
+    btn.classList.toggle('has-note', !visible);
+    if (!visible) input.focus();
+  }
+
+  function getIngredients(listId) {
+    const wraps = document.querySelectorAll(`#${listId} .ing-wrap`);
+    const ings = [];
+    wraps.forEach(wrap => {
+      const name = wrap.querySelector('.ing-name').value.trim();
+      const qty = parseFloat(wrap.querySelector('.ing-qty').value) || 0;
+      const unit = wrap.querySelector('.ing-unit').value;
+      const noteInput = wrap.querySelector('.ing-note-input');
+      const note = noteInput ? noteInput.value.trim() : '';
+      if (name) ings.push({ name, qty, unit, note });
+    });
+    return ings;
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── NUEVA RECETA ──
+  function saveNewRecipe() {
+    const name = document.getElementById('new-recipe-name').value.trim();
+    const ings = getIngredients('new-ing-list');
+    const note = document.getElementById('new-recipe-note').value.trim();
+    const cats = [];
+    if (!name) { showToast('⚠️ Ingresá el nombre de la receta'); return; }
+    if (!ings.length) { showToast('⚠️ Agregá al menos un ingrediente'); return; }
+    recipes.push({ id: uid(), name, ingredients: ings, note, categories: cats, createdAt: Date.now() });
+    save();
+    document.getElementById('new-recipe-name').value = '';
+    document.getElementById('new-ing-list').innerHTML = '';
+    document.getElementById('new-recipe-note').value = '';
+    renderCatToggles('new-cat-select', []);
+    showToast('✓ Receta guardada');
+    switchTab('recetas');
+  }
+
+  // ── LISTA DE RECETAS ──
+  function renderRecipeList() {
+    const container = document.getElementById('recipe-list-container');
+    let filtered = activeFilter
+      ? recipes.filter(r => r.categories && r.categories.includes(activeFilter))
+      : [...recipes];
+    if (searchQuery) {
+      filtered = filtered.filter(r => r.name.toLowerCase().includes(searchQuery));
+    }
+    if (!recipes.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-state-icon">📋</span>
+          <div class="empty-state-title">Todavía no hay recetas</div>
+          <p>Creá tu primera receta en la pestaña "+ Nueva"</p>
+        </div>`;
+      return;
+    }
+    if (!filtered.length) {
+      const msg = searchQuery
+        ? `No hay recetas que coincidan con "<strong>${escHtml(searchQuery)}</strong>"`
+        : `Asignale la categoría <strong>${escHtml(activeFilter)}</strong> a alguna receta al editarla`;
+      const icon = searchQuery ? '🔍' : '🏷';
+      const title = searchQuery ? 'Sin resultados' : 'Sin recetas en esta categoría';
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-state-icon">${icon}</span>
+          <div class="empty-state-title">${title}</div>
+          <p>${msg}</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(r => {
+      const cats = r.categories && r.categories.length
+        ? `<div class="recipe-card-cats">${r.categories.map(c => `<span class="recipe-cat-tag">${escHtml(c)}</span>`).join('')}</div>`
+        : '';
+      return `
+      <div class="recipe-card" onclick="openCalc('${r.id}')">
+        <div class="recipe-card-header">
+          <div class="recipe-card-name">${escHtml(r.name)}</div>
+          <span class="badge">${r.ingredients.length} ing.</span>
+        </div>
+        <div class="recipe-card-meta">1 porción base · Tocá para calcular</div>
+        ${cats}
+        ${r.note ? `<div class="recipe-card-note">📝 ${escHtml(r.note)}</div>` : ''}
+        <div class="recipe-card-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost btn-sm" onclick="openEdit('${r.id}')">✎ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${r.id}')">✕ Eliminar</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function confirmDelete(id) {
+    const r = recipes.find(r => r.id === id);
+    if (!r) return;
+    document.getElementById('confirm-msg').innerHTML = `Se eliminará <strong>${escHtml(r.name)}</strong>. Esta acción no se puede deshacer.`;
+    document.getElementById('confirm-ok').onclick = () => deleteRecipe(id);
+    document.getElementById('confirm-overlay').classList.add('active');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('active');
+  }
+
+  function deleteRecipe(id) {
+    closeConfirm();
+    recipes = recipes.filter(r => r.id !== id);
+    save();
+    renderRecipeList();
+    if (currentRecipeId === id) {
+      currentRecipeId = null;
+      document.getElementById('tab-calcular').classList.add('hidden');
+    }
+    showToast('Receta eliminada');
+  }
+
+  // ── CALCULADORA ──
+  function openCalc(id) {
+    currentRecipeId = id;
+    currentPortions = 1;
+    document.getElementById('tab-calcular').classList.remove('hidden');
+    switchTab('calcular');
+  }
+
+  function renderCalc() {
+    const r = recipes.find(r => r.id === currentRecipeId);
+    if (!r) return;
+    document.getElementById('calc-recipe-name').textContent = r.name;
+    document.getElementById('portions-display').value = currentPortions;
+    const list = document.getElementById('calc-ing-list');
+    const noteHtml = r.note ? `<div class="calc-note"><div class="calc-note-label">📝 Nota</div>${escHtml(r.note)}</div>` : '';
+    list.innerHTML = noteHtml + r.ingredients.map(ing => {
+      const qty = ing.qty * currentPortions;
+      const display = formatQty(qty);
+      const base = ing.qty ? `<span style="font-size:11px;color:var(--ink-muted);margin-left:4px">(${formatQty(ing.qty)} base)</span>` : '';
+      return `
+        <div class="ing-result-item">
+          <div class="ing-result-top">
+            <span class="ing-result-name">${escHtml(ing.name)}</span>
+            <span class="ing-result-qty">${display} ${escHtml(ing.unit)}${base}</span>
+          </div>
+          ${ing.note ? `<div class="ing-result-note">📝 ${escHtml(ing.note)}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  function onPortionsInput(input) {
+    const val = parseInt(input.value);
+    if (val >= 1 && val <= 999) {
+      currentPortions = val;
+      // Re-render only ingredient list, not the input itself
+      const r = recipes.find(r => r.id === currentRecipeId);
+      if (!r) return;
+      const list = document.getElementById('calc-ing-list');
+      const noteHtml = r.note ? `<div class="calc-note"><div class="calc-note-label">📝 Nota</div>${escHtml(r.note)}</div>` : '';
+      list.innerHTML = noteHtml + r.ingredients.map(ing => {
+        const qty = ing.qty * currentPortions;
+        const display = formatQty(qty);
+        const base = ing.qty ? `<span style="font-size:11px;color:var(--ink-muted);margin-left:4px">(${formatQty(ing.qty)} base)</span>` : '';
+        return `
+          <div class="ing-result-item">
+            <div class="ing-result-top">
+              <span class="ing-result-name">${escHtml(ing.name)}</span>
+              <span class="ing-result-qty">${display} ${escHtml(ing.unit)}${base}</span>
+            </div>
+            ${ing.note ? `<div class="ing-result-note">📝 ${escHtml(ing.note)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+  }
+
+  function onPortionsBlur(input) {
+    const val = parseInt(input.value);
+    if (!val || val < 1) {
+      currentPortions = 1;
+      input.value = 1;
+      onPortionsInput(input);
+    }
+  }
+
+  function changePortions(delta) {
+    currentPortions = Math.max(1, currentPortions + delta);
+    renderCalc();
+  }
+
+  function formatQty(n) {
+    if (n === 0) return '0';
+    if (Number.isInteger(n)) return n.toString();
+    const fracs = [[1,4,'¼'],[1,3,'⅓'],[1,2,'½'],[2,3,'⅔'],[3,4,'¾']];
+    for (const [num,den,sym] of fracs) {
+      if (Math.abs(n - num/den) < 0.01) return sym;
+    }
+    const whole = Math.floor(n);
+    const frac = n - whole;
+    for (const [num,den,sym] of fracs) {
+      if (Math.abs(frac - num/den) < 0.01) return whole ? `${whole} ${sym}` : sym;
+    }
+    return parseFloat(n.toFixed(2)).toString();
+  }
+
+  // ── EDICIÓN ──
+  function openEdit(id) {
+    editingId = id;
+    const r = recipes.find(r => r.id === id);
+    if (!r) return;
+    document.getElementById('edit-recipe-name').value = r.name;
+    document.getElementById('edit-recipe-note').value = r.note || '';
+    renderCatToggles('edit-cat-select', r.categories || []);
+    const list = document.getElementById('edit-ing-list');
+    list.innerHTML = '';
+    r.ingredients.forEach(ing => addIngRow('edit-ing-list', ing));
+    document.getElementById('edit-modal').classList.add('active');
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.remove('active');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    const name = document.getElementById('edit-recipe-name').value.trim();
+    const ings = getIngredients('edit-ing-list');
+    const note = document.getElementById('edit-recipe-note').value.trim();
+    const cats = getSelectedCats('edit-cat-select');
+    if (!name) { showToast('⚠️ Ingresá el nombre'); return; }
+    if (!ings.length) { showToast('⚠️ Agregá al menos un ingrediente'); return; }
+    const idx = recipes.findIndex(r => r.id === editingId);
+    if (idx === -1) return;
+    recipes[idx] = { ...recipes[idx], name, ingredients: ings, note, categories: cats };
+    save();
+    closeEditModal();
+    renderRecipeList();
+    showToast('✓ Receta actualizada');
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  document.getElementById('confirm-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+  });
+
+  // Cerrar modales tocando overlay
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+  document.getElementById('cat-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeCatModal();
+  });
+
+  // Init
+  renderFilterBar();
+  renderRecipeList();
+  addIngRow('new-ing-list');
+
+  // ── SERVICE WORKER (offline) ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
